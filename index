@@ -3,60 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Our School</title>
+  <title>School Info — Fill Data</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; max-width: 820px; margin: 0 auto; padding: 24px; color: #222; background: #fafafa; }
-    .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 20px; }
-    .badge { max-width: 150px; display: block; margin-bottom: 16px; }
-    h1 { margin: 0 0 4px; }
-    .motto { font-style: italic; color: #555; margin: 0 0 20px; }
-    .essay { line-height: 1.7; white-space: pre-line; }
-    .contact a { display: block; margin: 6px 0; color: #1a73e8; text-decoration: none; }
-    .contact a:hover { text-decoration: underline; }
-    .btn { background: #1a73e8; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-    .btn:hover { background: #1558b0; }
-    .btn.gray { background: #666; }
-    .btn.gray:hover { background: #444; }
-    label { display: block; font-size: 13px; color: #444; margin: 12px 0 4px; }
-    input, textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-family: inherit; }
-    textarea { min-height: 140px; resize: vertical; }
-    #edit-panel { display: none; }
-    .topbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
-    .msg { font-size: 13px; margin-top: 8px; }
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto; padding: 24px; background: #fafafa; color: #222; }
+    .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    h1 { margin-top: 0; }
+    label { display: block; font-size: 13px; color: #444; margin: 14px 0 4px; }
+    input, textarea { width: 100%; padding: 9px 11px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-family: inherit; }
+    textarea { min-height: 150px; resize: vertical; }
+    button { margin-top: 18px; background: #1a73e8; color: #fff; border: 0; padding: 11px 20px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #1558b0; }
+    .msg { margin-top: 12px; font-size: 14px; }
     .ok { color: #1a7f37; }
     .err { color: #c00; }
   </style>
 </head>
 <body>
-
-  <div class="topbar">
-    <button class="btn" id="toggle-edit">Edit</button>
-  </div>
-
-  <!-- VIEW -->
-  <div id="view-panel">
-    <div class="card">
-      <img id="badge" class="badge" alt="School badge">
-      <h1 id="school-name">Loading…</h1>
-      <p id="motto" class="motto"></p>
-      <div id="essay" class="essay"></div>
-    </div>
-    <div class="card contact">
-      <a id="phone" href="#"></a>
-      <a id="x" href="#" target="_blank"></a>
-      <a id="facebook" href="#" target="_blank"></a>
-      <a id="tiktok" href="#" target="_blank"></a>
-      <a id="gmail" href="#"></a>
-    </div>
-  </div>
-
-  <!-- EDIT -->
-  <div id="edit-panel" class="card">
-    <h2>Edit school info</h2>
+  <div class="card">
+    <h1>School Info — Fill Data</h1>
 
     <label>Passphrase</label>
-    <input id="f-pass" type="password" placeholder="Enter passphrase to save">
+    <input id="f-pass" type="password" placeholder="school123">
 
     <label>School name</label>
     <input id="f-school_name">
@@ -65,9 +33,9 @@
     <input id="f-motto">
 
     <label>Badge URL (direct image link)</label>
-    <input id="f-badge_url">
+    <input id="f-badge_url" placeholder="https://drive.google.com/uc?export=view&id=...">
 
-    <label>Essay</label>
+    <label>Essay about the school</label>
     <textarea id="f-essay"></textarea>
 
     <label>Phone</label>
@@ -85,112 +53,62 @@
     <label>Gmail</label>
     <input id="f-gmail">
 
-    <div style="margin-top:16px; display:flex; gap:10px;">
-      <button class="btn" id="save-btn">Save</button>
-      <button class="btn gray" id="cancel-btn">Cancel</button>
-    </div>
+    <button id="save-btn">Save to Sheet</button>
     <div id="msg" class="msg"></div>
   </div>
 
   <script>
     const URL = "https://script.google.com/macros/s/AKfycbxLlS9YAmeX-7waovbZFXRgV94BNHb5Of8II6RYPdGAAaDlZFGE95cbNkJSQwN_t5R-/exec";
-
     const FIELDS = ["school_name","motto","badge_url","essay","phone","x","facebook","tiktok","gmail"];
 
-    function loadData() {
-      fetch(URL)
-        .then(r => r.json())
-        .then(json => {
-          const a = json.about || {};
-          renderView(a);
-          FIELDS.forEach(f => {
-            const el = document.getElementById("f-" + f);
-            if (el) el.value = a[f] || "";
-          });
-        })
-        .catch(err => {
-          document.getElementById("school-name").textContent = "Failed to load data";
-          console.error(err);
+    fetch(URL)
+      .then(r => r.json())
+      .then(json => {
+        const a = (json && json.about) || {};
+        FIELDS.forEach(f => {
+          const el = document.getElementById("f-" + f);
+          if (el && a[f]) el.value = a[f];
         });
-    }
-
-    function renderView(a) {
-      document.getElementById("school-name").textContent = a.school_name || "";
-      document.getElementById("motto").textContent = a.motto || "";
-      document.getElementById("essay").textContent = a.essay || "";
-
-      const badge = document.getElementById("badge");
-      if (a.badge_url) { badge.src = a.badge_url; badge.style.display = "block"; }
-      else { badge.style.display = "none"; }
-
-      setLink("phone", a.phone, "Phone: ", "tel:");
-      setLink("x", a.x, "X: ");
-      setLink("facebook", a.facebook, "Facebook: ");
-      setLink("tiktok", a.tiktok, "TikTok: ");
-      setLink("gmail", a.gmail, "Email: ", "mailto:");
-    }
-
-    function setLink(id, value, prefix, scheme) {
-      const el = document.getElementById(id);
-      if (value) {
-        el.textContent = prefix + value;
-        el.href = scheme ? scheme + value : value;
-        el.style.display = "block";
-      } else {
-        el.style.display = "none";
-      }
-    }
-
-    document.getElementById("toggle-edit").onclick = () => {
-      document.getElementById("view-panel").style.display = "none";
-      document.getElementById("edit-panel").style.display = "block";
-      document.getElementById("toggle-edit").style.display = "none";
-    };
-
-    document.getElementById("cancel-btn").onclick = () => {
-      document.getElementById("edit-panel").style.display = "none";
-      document.getElementById("view-panel").style.display = "block";
-      document.getElementById("toggle-edit").style.display = "inline-block";
-      document.getElementById("msg").textContent = "";
-    };
+      })
+      .catch(() => {});
 
     document.getElementById("save-btn").onclick = () => {
       const msg = document.getElementById("msg");
       const pass = document.getElementById("f-pass").value;
-      if (!pass) { msg.textContent = "Enter the passphrase first."; msg.className = "msg err"; return; }
+      if (!pass) {
+        msg.textContent = "Enter the passphrase first.";
+        msg.className = "msg err";
+        return;
+      }
 
       const data = {};
       FIELDS.forEach(f => data[f] = document.getElementById("f-" + f).value);
 
-      msg.textContent = "Saving…"; msg.className = "msg";
+      msg.textContent = "Saving…";
+      msg.className = "msg";
 
       fetch(URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ pass, data })
       })
         .then(r => r.json())
         .then(json => {
           if (json.ok) {
-            msg.textContent = "Saved!"; msg.className = "msg ok";
-            renderView(data);
-            setTimeout(() => {
-              document.getElementById("edit-panel").style.display = "none";
-              document.getElementById("view-panel").style.display = "block";
-              document.getElementById("toggle-edit").style.display = "inline-block";
-              msg.textContent = "";
-            }, 600);
+            msg.textContent = "Saved! Data is now in your Google Sheet.";
+            msg.className = "msg ok";
           } else {
-            msg.textContent = json.error || "Save failed"; msg.className = "msg err";
+            msg.textContent = json.error || "Save failed";
+            msg.className = "msg err";
           }
         })
         .catch(err => {
-          msg.textContent = "Network error"; msg.className = "msg err";
+          msg.textContent = "Network error — check console";
+          msg.className = "msg err";
           console.error(err);
         });
     };
-
-    loadData();
   </script>
 </body>
 </html>
