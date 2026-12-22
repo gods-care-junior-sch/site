@@ -1,2 +1,0 @@
-# site
-all about us
